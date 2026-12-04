@@ -3,17 +3,24 @@
 > يُحدَّث بعد كل خطوة. عند بدء جلسة جديدة: اقرأ هذا الملف أولاً ثم طابق جدول السجل أدناه مع `temp_project/patches/`.
 
 ## الحالة العامة
-- **المرحلة الحالية:** إعداد البيئة ثم البند 0 (التحقق من البناء).
-- **المستودع المحلي:** `/home/z/my-project` (فرع العمل `work/refactor-r2`، الجذر النظيف `e9b9a57`).
-- **هذا الفرع (TP `work/refactor-r2`):** نسخة احتياطية تحت `temp_project/` — PROGRESS + باتشات git + سكربتات + بيان الأساس.
-- **النتائج النهائية:** تُرفع على فرع TP `results-r2` عند نهاية الجولة.
+- **المرحلة الحالية:** البيئة أعيد تركيبها (تدوير ثالث 13:50) — البند 0 (التحقق من البناء) هو التالي.
+- **المستودع المحلي:** `/home/z/my-project` (فرع العمل `work/refactor-r2`، الجذر النظيف `e9b9a57`، أدوات الجولة في `ff5829c`).
+- **استراتيجية النسخ الاحتياطي (بعد التدوير الثالث):**
+  1. git المحلي هو المستودع الرئيسي — **كل أداة وباتش يُلتزم فيه فوراً** (`.git` نجا من التدويرات الثلاث كلها).
+  2. TP = نسخة احتياطية خارجية تحت `temp_project/` — يُرفع بعد كل إنجاز **بلا طلب إذن** (مستودع مؤقت عام).
+  3. **بعد كل دفعة إلى TP: تشغيل `scripts/tp_verify.sh` إلزامي** (يجلب كل ملف ويعيد المقارنة).
 
 ## طريقة الاستعادة (عند فقدان البيئة)
-1. فك ضغط الأرشيف الأصلي `fs-media-1.7.8.zip` (بحوزة المستخدم، وفي `upload/`) إلى `/home/z/my-project`.
-2. تحقق من سلامة الأساس: `sha256sum -c temp_project/baseline/MANIFEST-sha256.txt` (من جذر المشروع).
-3. `git init && git add -A && git commit -m "baseline"` ثم `git am temp_project/patches/*.patch` بترتيب أرقامها.
-4. أعد البيئة: `bash temp_project/scripts/setup_env.sh` (JDK21 + SDK) — راجع ملاحظات المنصات أدناه.
-5. `bash temp_project/scripts/verify_step.sh` = بناء + اختبارات + lint + check_boundaries.
+1. فك ضغط الأرشيف الأصلي `fs-media-1.7.8.zip` (بحوزة المستخدم، وفي `upload/`) إلى `/home/z/my-project` (مع الإبقاء على `.git` إن وجد).
+2. اجلب `temp_project/` من فرع TP `work/refactor-r2`.
+3. تحقق من سلامة الأساس (**الطريقة الجديدة — لا بيان منقول يدوياً**):
+   `git init && git add -A && git commit -m baseline` ثم
+   `python3 temp_project/scripts/gen_manifest.py HEAD > /tmp/m.txt && sha256sum /tmp/m.txt`
+   وقارن السطر مع المرساة في `temp_project/baseline/MANIFEST-ANCHOR.txt`
+   (درس التدوير الثالث: نقل 193 سطر hex يدوياً عبر المحادثة أخطأ 3 مرات في 3 دفعات).
+4. طبّق الباتشات: `git am temp_project/patches/*.patch` بترتيب أرقامها.
+5. أعد البيئة: `bash temp_project/scripts/setup_env.sh` (JDK21 + SDK) — راجع ملاحظات المنصات أدناه.
+6. `bash temp_project/scripts/verify_step.sh` = بناء + اختبارات + lint + check_boundaries.
 
 ## ملاحظات البيئة (مهمة — اكتُشفت بالتجربة)
 - منصة API 37 صارت بحزم فرعية: `platforms;android-37.0` و`37.1` و`37.2` — لا يوجد `platforms;android-37` مجرداً. compileSdk=37 (int) — إن رفضها AGP جرّب تثبيت 37.0/37.2 كليهما (السكربت يثبتهما).
@@ -26,16 +33,18 @@
 | # | البند | commit محلي | باتش TP | الحالة |
 |---|------|-------------|---------|--------|
 | 0 | جذر نظيف: استيراد 1.7.8 كما رُفع | e9b9a57 | (الأساس ليس باتشاً) | تم |
+| - | أدوات الجولة (سكربتات+بيان+PROGRESS) | ff5829c | - | تم |
 
 ## البنود المتبقية (بالترتيب)
-0. بناء + اختبارات + lint + check_boundaries وإصلاح أي خلل (إلزامي أولاً).
+0. بناء + اختبارات + lint + check_boundaries وإصلاح أي خلل (إلزامي أولاً). المتوقع: verification-metadata ناقص الشهادات + WrongConstant الكاذب.
 1. تفكيك AppRoot(688)/LibraryScreen(600)/PlayerConnection(600) — لا ملف فوق ~400 سطر ولا composable فوق ~150.
-2. UiMedia في core/model + mappers في ViewModel — تقليص boundary_baseline (29 الآن).
-3. نقل PlaybackService وPipActionReceiver إلى service/ (move_services.py جاهز).
+2. UiMedia في core/model + mappers في ViewModel — تقليص boundary_baseline (29 الآن). `scripts/apply_uimedia.py` مستعاد من tool-results (صالح نحوياً).
+3. نقل PlaybackService وPipActionReceiver إلى service/ — **move_services.py فُقد في التدوير الثالث ويجب إعادة كتابته** (منطقه معروف: OLD_PKG playback → NEW_PKG service + تحديث AndroidManifest/imports/اختبارات/proguard).
 4. اختبارات JVM: قرارات AppRoot المستخرجة، mappers، TranscodeFailureReason، SaveQueue+ResumeTracker (حفظ ثم Delete).
 5. lint-baseline: UnsafeOptInUsageError ثم LocalContextGetResourceValueCall ثم UseKtx (updateLintBaseline بعد كل نوع — لا يكبر أبداً).
 7. تحقق SHA: actions في build.yml مقابل الوسوم الرسمية + distributionSha256Sum مقابل gradle.org.
 - البند 6 (الخصوصية) ينتظر موافقة المستخدم الصريحة — لا تنفّذ.
+- تقرير الجولة السابقة الكامل فُقد في التدوير الثالث — الحقائق الجوهرية محفوظة هنا.
 
 ## قواعد إلزامية (مختصرة)
 1. assembleDebug + testDebugUnitTest + lintDebug ثم check_boundaries قبل كل commit — كله أخضر أولاً.
@@ -45,8 +54,10 @@
 5. tools/boundary_baseline.txt لا يكبر أبداً — --regen فقط بعد تقليص فعلي.
 6. لا تعديل Migrations منشورة (1→2 … 4→5) — MigrationsTest يستهدف الإصدار 5 (مؤكد: runMigrationsAndValidate(..., 5, ..., MIGRATION_4_5)).
 7. التعليقات بالعربية — أرقام التذاكر في CHANGELOG.md فقط.
+8. **الرفع إلى TP بلا إذن وبلا انتظار** — ثم `tp_verify.sh` فوراً.
 
 ## فخاخ معروفة (لا تكرّرها)
+- **لا تنقل بيانات hex/هاشات كبيرة يدوياً عبر المحادثة** — ولِّدها بسكربت وتحقق بمرساة واحدة (الدرس الأغلى).
 - media3 1.5.1: لا `SessionError` (وافد 1.6) — `SessionResult.RESULT_ERROR_*`.
 - `isTrusted` ≠ تطبيقي — `controller.uid == Process.myUid()` (isOwnApp).
 - لا `runCatching` حول suspend — `suspendCatching` من AppLog.kt.
@@ -54,3 +65,4 @@
 - لا http خارجي — ServerEndpoint يفرض https — لا cleartext.
 - lint: WrongConstant على باني SessionResult في 1.5.1 = إيجابي كاذب معروف — كبت محلي مُعلَّل + حذف مدخليه القديمين من lint-baseline (كما في الجولة السابقة).
 - الرموز المطلوب تأكيد ترجمتها صراحةً (بند 0): ServiceControlPolicy.kt وUiControllerTracker (داخله س57) وOneShotSessionCommand.kt وSaveQueue.kt وTranscodeFailureReason.kt (+اختباراتها الثلاثة) — كلها موجودة في الأساس.
+- عند التدوير: الشجرة تُستخرج بأوضاع 755 — `git config core.fileMode false` يزيل الضجيج، والفحص الحقيقي بـ blob hashes أو gen_manifest.py.

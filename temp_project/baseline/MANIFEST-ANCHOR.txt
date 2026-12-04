@@ -1,0 +1,3 @@
+b7486c9dc621adcfd6d66b63fcca9b8f91f8147de4cd5493aa0c0965ffc8b81b  MANIFEST-sha256.txt
+# المرساة: sha256 لبيان الأساس (193 ملفاً من التزام e9b9a57)
+# لا تنقل البيان الكامل يدوياً عبر أي قناة — ولِّده بـ: python3 gen_manifest.py e9b9a57
