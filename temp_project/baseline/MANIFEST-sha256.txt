@@ -158,7 +158,7 @@ e842f9e4f9bbdaa4a71fafb791264bde06904bd3cf410eb58f25991df2c27716  app/src/test/j
 6e5630f0fe8eab209dda1fbd1fa7135750785df50cd34c90005a83cff85f99aa  app/src/test/java/app/player/data/repo/ScanCoordinatorTest.kt
 3ecaf4938dd2c423e01b8e3bd7fd498842a12b9247a8a23369ff2415b0edfdcc  app/src/test/java/app/player/data/source/DupFinderShortReadTest.kt
 6daec5eb9ec203cd4c279a3076ad446baad1b77ddc1305abef1d820483d25980  app/src/test/java/app/player/data/source/DupFinderTest.kt
-d5fd5fe02d1e1faa7819c5266f9a009e019f5e281765c54b10534f8077eb0ac5  app/src/test/java/app/player/data/source/MediaRenamerTest.kt
+d5fd5fe02d1e1faa7819c5266f9a009e019f5e281765c54b10534f8057eb0ac5  app/src/main/java/app/player/data/source/MediaRenamer.kt.d
 93fe33cd4f3a78e20d035bdc89e0e10b3bd41933f00777a9fdacb92596a537de  app/src/test/java/app/player/data/source/NormalizeTest.kt
 61e3f758c71c74cc21506c3fbf40708482d4cbea39d9b367ee9987a8acd7069d  app/src/test/java/app/player/data/source/PerKeySingleFlightTest.kt
 0dd0a3588211fc5c05ab53aab966c32538e41a1097eebff405b2c47449398a1c  app/src/test/java/app/player/data/source/SubtitleMatcherTest.kt
@@ -166,7 +166,7 @@ d5fd5fe02d1e1faa7819c5266f9a009e019f5e281765c54b10534f8077eb0ac5  app/src/test/j
 5bba92fdca44586a67d7d44285715cfe1579d67ef9d6ca83ce9190bfa99649ce  app/src/test/java/app/player/data/source/VolumeKeysTest.kt
 2dbada04f33f9f7e5f0e19a4d48aea8c44c5d7a2c778d9922e4f6c537fd548b2  app/src/test/java/app/player/playback/AttemptEventBusTest.kt
 0968e42a4d7e6e7c46ddc652c83eb13f1fc3cd067129a538f5d4ef5aa7fa60ea  app/src/test/java/app/player/playback/ExternalSubtitleTest.kt
-c609cc36eb8e0df8a2850cb2d6f8006e28c55e29738d90f79e2e9e2e9f6a0100a2e2  app/src/test/java/app/player/playback/FakePlayer.kt
+c609cc36eb8e0df8a2850cb2d6f8006e28c55e29738d90f79e2e9f6a0100a2e2  app/src/test/java/app/player/playback/FakePlayer.kt
 f24162793115edbd7465b821b77ac3ef1a58afe360a9f15e7dfdeca7b14f7ea9  app/src/test/java/app/player/playback/FakeUri.kt
 df9bed2a5c98d721f25fdfd7c0db00ac198b912a417d9ba42a2b1592333fc75b  app/src/test/java/app/player/playback/PlaybackLogicTest.kt
 d37ed78b93210148d8fbeb5c52c8dd85eb2a27d95f7d478f5c7f550cf178c8c9  app/src/test/java/app/player/playback/PlaybackTransientStateTest.kt
