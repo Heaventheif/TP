@@ -3,8 +3,8 @@
 > يُحدَّث بعد كل خطوة. عند بدء جلسة جديدة: اقرأ هذا الملف أولاً ثم طابق جدول السجل أدناه مع `temp_project/patches/`.
 
 ## الحالة العامة
-- **المرحلة الحالية:** البيئة أعيد تركيبها (تدوير ثالث 13:50) — البند 0 (التحقق من البناء) هو التالي.
-- **المستودع المحلي:** `/home/z/my-project` (فرع العمل `work/refactor-r2`، الجذر النظيف `e9b9a57`، أدوات الجولة في `ff5829c`).
+- **المرحلة الحالية:** البند 0 **مكتمل وأخضر** (2m37s: assembleDebug+test+lint+حدود) — البند 1 (تفكيك الملفات الكبيرة) هو التالي.
+- **المستودع المحلي:** `/home/z/my-project` (فرع العمل `work/refactor-r2`: e9b9a57 ← 8cb831e ← ab7fd06 ← c176861 ← 9939303 باتشات).
 - **استراتيجية النسخ الاحتياطي (بعد التدوير الثالث):**
   1. git المحلي هو المستودع الرئيسي — **كل أداة وباتش يُلتزم فيه فوراً** (`.git` نجا من التدويرات الثلاث كلها).
   2. TP = نسخة احتياطية خارجية تحت `temp_project/` — يُرفع بعد كل إنجاز **بلا طلب إذن** (مستودع مؤقت عام).
@@ -33,10 +33,18 @@
 | # | البند | commit محلي | باتش TP | الحالة |
 |---|------|-------------|---------|--------|
 | 0 | جذر نظيف: استيراد 1.7.8 كما رُفع | e9b9a57 | (الأساس ليس باتشاً) | تم |
-| - | أدوات الجولة (سكربتات+بيان+PROGRESS) | ff5829c | - | تم |
+| - | أدوات الجولة (سكربتات+بيان+PROGRESS) | ff5829c | 0001 | تم |
+| - | مرساة البيان + tp_verify | 8cb831e | 0001 | تم |
+| 0 | بصمات التحقق لـ10 مكونات (تدقيق مزدوج المصدر) | ab7fd06 | 0002 | تم |
+| 0 | كبت WrongConstant الكاذب + حذف مدخلَي baseline | c176861 | 0003 | تم |
+
+## ما أُصلح في البند 0 (تفاصيل)
+- verification-metadata.xml: +17 بصمة لـ10 مكونات buildscript/ksp/lint classpath — كل بصمة تطابقت بين كاش Gradle المحلي وتنزيل مستقل من repo.maven.apache.org قبل الإدراج (fix_verification.py + fix_loop.sh)‏.
+- PlaybackService.kt: ‏@Suppress("WrongConstant") على onCustomCommand وrunPlayerAction — إيجابي كاذب (لينت يقارن بثوابت SessionError الوافدة 1.6).
+- lint-baseline.xml: حُذف مدخلا WrongConstant القديمان (لا يعودان مطابقَين بعد الكبت) — البقية: 7 أخطاء مجمّدة، بلا WrongConstant.
+- البيانات: BUILD SUCCESSFUL 2m37s + BOUNDARY PASS (29 استثناءً كما هو) — بلا أي تغيير سلوكي.
 
 ## البنود المتبقية (بالترتيب)
-0. بناء + اختبارات + lint + check_boundaries وإصلاح أي خلل (إلزامي أولاً). المتوقع: verification-metadata ناقص الشهادات + WrongConstant الكاذب.
 1. تفكيك AppRoot(688)/LibraryScreen(600)/PlayerConnection(600) — لا ملف فوق ~400 سطر ولا composable فوق ~150.
 2. UiMedia في core/model + mappers في ViewModel — تقليص boundary_baseline (29 الآن). `scripts/apply_uimedia.py` مستعاد من tool-results (صالح نحوياً).
 3. نقل PlaybackService وPipActionReceiver إلى service/ — **move_services.py فُقد في التدوير الثالث ويجب إعادة كتابته** (منطقه معروف: OLD_PKG playback → NEW_PKG service + تحديث AndroidManifest/imports/اختبارات/proguard).
