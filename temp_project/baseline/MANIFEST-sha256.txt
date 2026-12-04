@@ -1,0 +1,6 @@
+# هذا الملف استُبدل — لا تنقل بيانات هاش يدوياً عبر قنوات نصية.
+# الطريقة الموثوقة لتوليد بيان الأساس (193 ملفاً من الالتزام الأساس):
+#     python3 temp_project/scripts/gen_manifest.py HEAD > /tmp/m.txt
+#     sha256sum /tmp/m.txt
+# ثم قارن السطر الناتج مع المرساة في MANIFEST-ANCHOR.txt (بجوار هذا الملف).
+# النسخة الصحيحة الكاملة موجودة في git المحلي للمشروع: .patches/baseline/MANIFEST-sha256.txt
